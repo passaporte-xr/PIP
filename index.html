@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#1d2340">
+  <meta name="description" content="Minijogo educativo: explore um mapa com património histórico e descubra a Realidade Aumentada, a Realidade Virtual e a Realidade Mista aplicadas ao turismo cultural.">
+  <title>Passaporte Digital XR – Uma viagem pelo património cultural</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='8' y='4' width='48' height='56' rx='8' fill='%231d2340'/%3E%3Ccircle cx='32' cy='28' r='13' fill='none' stroke='%23f6c445' stroke-width='4'/%3E%3Cpath d='M19 28h26M32 15c-6 7-6 19 0 26M32 15c6 7 6 19 0 26' stroke='%23f6c445' stroke-width='3' fill='none'/%3E%3Crect x='18' y='47' width='28' height='4' rx='2' fill='%2312b5d6'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="game" aria-label="Mapa do jogo"></canvas>
+
+  <!-- Filtro partilhado para dar aos selos um aspeto de carimbo a tinta -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <filter id="ink" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="4" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="3" result="disp"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.3" numOctaves="1" seed="9" result="n2"/>
+      <feColorMatrix in="n2" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -3 0 0 0 2.4" result="mask"/>
+      <feComposite in="disp" in2="mask" operator="in"/>
+    </filter>
+  </svg>
+
+  <!-- HUD -->
+  <div id="hud" class="hud hidden">
+    <button id="hud-passport" class="hud-pass" aria-label="Ver o meu passaporte">
+      <span class="hud-book" aria-hidden="true"></span>
+      <span class="hud-slots" id="hud-slots"></span>
+    </button>
+    <div id="hint" class="hint" role="status"></div>
+    <button id="btn-sound" class="round-btn" aria-label="Ligar ou desligar o som">🔊</button>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Controlos táteis -->
+  <div id="dpad" class="dpad hidden" aria-hidden="true">
+    <div class="arrow up"></div><div class="arrow right"></div>
+    <div class="arrow down"></div><div class="arrow left"></div>
+    <div class="knob"></div>
+  </div>
+  <button id="btn-action" class="action-btn hidden"><span class="action-icon">✦</span><span id="btn-action-label">Explorar</span></button>
+
+  <!-- Ecrã inicial -->
+  <section id="screen-intro" class="screen backdrop">
+    <div class="card intro-card">
+      <div class="intro-emblem" aria-hidden="true">
+        <svg viewBox="0 0 120 120">
+          <rect x="22" y="8" width="76" height="104" rx="12" fill="#1d2340"/>
+          <rect x="28" y="14" width="64" height="92" rx="8" fill="none" stroke="#f6c445" stroke-width="2" stroke-dasharray="4 3"/>
+          <circle cx="60" cy="50" r="22" fill="none" stroke="#f6c445" stroke-width="4"/>
+          <path d="M38 50h44M60 28c-10 12-10 32 0 44M60 28c10 12 10 32 0 44" stroke="#f6c445" stroke-width="3" fill="none"/>
+          <text x="60" y="94" text-anchor="middle" font-size="16" font-weight="900" fill="#fff" font-family="Trebuchet MS, sans-serif" letter-spacing="2">XR</text>
+          <circle cx="100" cy="22" r="9" fill="#12b5d6"/><circle cx="106" cy="44" r="6" fill="#8b5cf6"/><circle cx="96" cy="62" r="5" fill="#10b981"/>
+        </svg>
+      </div>
+      <h1>Passaporte Digital <span class="xr">XR</span></h1>
+      <p class="subtitle">Uma viagem pelo património cultural</p>
+      <p class="intro-text">Percorra o mapa, visite <b>três locais históricos</b> e descubra como a
+        <b class="c-ra">Realidade Aumentada</b>, a <b class="c-rv">Realidade Virtual</b> e a
+        <b class="c-rm">Realidade Mista</b> estão a transformar o turismo cultural.
+        Responda a cada desafio e conquiste os <b>selos</b> do seu passaporte!</p>
+      <label class="name-field">
+        <span>Nome do viajante <small>(opcional)</small></span>
+        <input id="player-name" type="text" maxlength="24" autocomplete="off" placeholder="Escreva o seu nome">
+      </label>
+      <button id="btn-start" class="btn primary big">Começar a viagem</button>
+      <button id="btn-reset" class="link-btn hidden">Recomeçar do início</button>
+      <p class="controls-hint">
+        <span class="only-keys">⌨️ Desloque-se com as <b>setas</b> ou <b>W A S D</b></span>
+        <span class="only-touch">👆 Desloque-se com as <b>setas no ecrã</b></span>
+        <span>· cerca de 3 a 5 minutos</span>
+      </p>
+    </div>
+  </section>
+
+  <!-- Janela de cada ponto de interesse -->
+  <section id="modal" class="screen backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="m-title">
+    <div class="card modal-card" id="modal-card">
+      <header class="m-head">
+        <div class="m-badge" id="m-badge">RA</div>
+        <div class="m-heading">
+          <div class="m-place" id="m-place"></div>
+          <h2 id="m-title"></h2>
+        </div>
+        <button class="m-close" id="m-close" aria-label="Fechar">✕</button>
+      </header>
+
+      <div id="m-learn" class="m-step">
+        <figure class="m-illus" id="m-illus"></figure>
+        <p class="m-intro" id="m-intro"></p>
+        <div class="m-block">
+          <h3><span class="m-ico">💡</span> O que é?</h3>
+          <p id="m-explain"></p>
+        </div>
+        <div class="m-block m-example">
+          <h3><span class="m-ico">🏛️</span> No turismo cultural</h3>
+          <p id="m-example"></p>
+        </div>
+        <div class="m-actions">
+          <button class="btn primary" id="m-to-quiz">Responder ao desafio →</button>
+          <span id="m-done" class="m-done hidden">✔ Selo já conquistado</span>
+        </div>
+      </div>
+
+      <div id="m-quiz" class="m-step hidden">
+        <div class="q-label">Desafio</div>
+        <h3 class="q-text" id="q-text"></h3>
+        <div class="q-opts" id="q-opts"></div>
+        <div class="q-fb hidden" id="q-fb" role="alert"></div>
+        <div class="m-actions">
+          <button class="btn ghost" id="q-back">← Rever a explicação</button>
+        </div>
+      </div>
+
+      <div id="m-win" class="m-step hidden">
+        <div class="win-page"><div class="win-stamp" id="win-stamp"></div></div>
+        <h3 class="win-title" id="win-title"></h3>
+        <p class="win-text" id="win-text"></p>
+        <div class="m-actions">
+          <button class="btn primary" id="win-continue">Continuar a viagem</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Passaporte (consulta a qualquer momento) -->
+  <section id="screen-passport" class="screen backdrop hidden" role="dialog" aria-modal="true" aria-label="O meu passaporte">
+    <div class="pass-wrap">
+      <div id="passport-view"></div>
+      <button class="btn primary" id="pass-close">Voltar ao mapa</button>
+    </div>
+  </section>
+
+  <!-- Ecrã final -->
+  <section id="screen-final" class="screen backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="final-title">
+    <canvas id="confetti" aria-hidden="true"></canvas>
+    <div class="card final-card">
+      <div class="final-trophy" aria-hidden="true">🎉</div>
+      <h2 id="final-title"></h2>
+      <p class="final-text">Completou o seu <b>Passaporte Digital XR</b>! Descobriu como as tecnologias imersivas podem dar nova vida ao património cultural.</p>
+      <div id="final-passport"></div>
+      <ul class="final-summary">
+        <li><b class="c-ra">RA</b> acrescenta informação digital ao mundo real.</li>
+        <li><b class="c-rv">RV</b> faz-nos mergulhar num mundo totalmente virtual.</li>
+        <li><b class="c-rm">RM</b> junta o real e o virtual, de forma interativa.</li>
+      </ul>
+      <div class="final-actions">
+        <button class="btn primary" id="final-replay">Jogar novamente</button>
+        <button class="btn ghost" id="final-explore">Continuar a explorar</button>
+      </div>
+    </div>
+  </section>
+
+  <script src="game.js"></script>
+</body>
+</html>
