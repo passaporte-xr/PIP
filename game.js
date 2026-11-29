@@ -51,7 +51,7 @@ const POIS = [
     pinX: 800, pinY: 52,
     intro: ' Entrou no museu arqueológico. Entre os vestígios do passado, surgem personagens históricas virtuais que percorrem o espaço. E se pudesse interagir com elas e descobrir como se vivia naquela época?',
     explain: 'A <b>Realidade Mista (RM)</b> combina o mundo real e o virtual de forma interativa. No setor do turismo, permite criar encenações históricas em que personagens virtuais interagem com o espaço físico e respondem aos gestos, à voz e à aproximação dos visitantes.',
-    example: 'Com óculos de RM, o visitante vê uma ânfora romana em holograma <b>pousada sobre a vitrina real</b>. Pode rodá-la, juntar os fragmentos encontrados na escavação e descobrir para que servia, enquanto continua a ver a sala e os outros visitantes.',
+    example: 'Com óculos de RM, o visitante vê um <b>oleiro romano virtual</b> junto à vitrina real das ânforas. A personagem cumprimenta-o, responde às suas perguntas e mostra como se fabricavam e usavam aquelas peças, enquanto o visitante continua a ver a sala e as pessoas à sua volta.',
     question: 'O que distingue a Realidade Mista?',
     options: [
       { t: 'Os objetos virtuais interagem com o espaço real e podem ser manipulados pelo utilizador.', ok: true,
@@ -139,43 +139,61 @@ rv: `<svg viewBox="0 0 320 190" role="img" aria-label="Óculos de realidade virt
 <path d="M148 186 q12 -16 24 0" fill="#1d2340"/>
 <rect x="150" y="137" width="20" height="4" rx="2" fill="#8b5cf6"/>
 </svg>`,
-rm: `<svg viewBox="0 0 320 190" role="img" aria-label="Holograma de uma ânfora romana sobre a vitrina do museu, manipulado com a mão">
+rm: `<svg viewBox="0 0 320 190" role="img" aria-label="Personagem romana virtual em holograma junto à vitrina do museu, a conversar com um visitante que usa óculos de realidade mista">
 <defs>
  <linearGradient id="rmWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7ecd6"/><stop offset="1" stop-color="#ead6b2"/></linearGradient>
- <linearGradient id="rmSpot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbe0" stop-opacity=".9"/><stop offset="1" stop-color="#fffbe0" stop-opacity="0"/></linearGradient>
  <linearGradient id="rmHolo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7ef7d6"/><stop offset="1" stop-color="#10b981"/></linearGradient>
- <pattern id="rmScan" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="1.6" fill="#fff" fill-opacity=".45"/></pattern>
+ <linearGradient id="rmBeam" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#10b981" stop-opacity=".45"/><stop offset="1" stop-color="#10b981" stop-opacity="0"/></linearGradient>
+ <pattern id="rmScan" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="1.5" fill="#fff" fill-opacity=".4"/></pattern>
 </defs>
 <rect width="320" height="190" fill="url(#rmWall)"/>
-<rect y="150" width="320" height="40" fill="#c99f6e"/>
-<path d="M0 150 H320 M40 150 L20 190 M110 150 L100 190 M180 150 L184 190 M250 150 L264 190" stroke="#a9804f" stroke-width="2"/>
-<rect x="22" y="30" width="58" height="42" fill="#9ed1e8" stroke="#7a5230" stroke-width="5"/>
-<path d="M25 68 L42 50 L54 60 L64 48 L77 68Z" fill="#6fae4f"/>
-<path d="M138 0 L106 150 H214 L182 0Z" fill="url(#rmSpot)" opacity=".55"/>
-<rect x="112" y="112" width="96" height="10" fill="#fffdf8" stroke="#1d2340" stroke-width="3"/>
-<rect x="120" y="122" width="80" height="54" fill="#fffdf8" stroke="#1d2340" stroke-width="3"/>
-<rect x="130" y="134" width="60" height="18" rx="3" fill="#efe6d3"/>
-<path d="M138 112 l6 -6 8 3 2 3Z M158 112 l4 -7 9 2 -1 5Z M176 112 l3 -4 6 1 1 3Z" fill="#b5653b" stroke="#6b3a1f" stroke-width="1.5"/>
-<rect x="116" y="34" width="88" height="78" fill="#bfeaff" fill-opacity=".22" stroke="#8ccfe6" stroke-width="2.5"/>
-<path d="M124 42 l14 0 M124 48 l7 0" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
-<g transform="translate(160 72) scale(.78) translate(-160 -76)">
- <path d="M152 40 h16 v6 c0 4 -2 5 -2 8 c12 6 16 18 14 30 c-2 12 -10 20 -20 30 c-10 -10 -18 -18 -20 -30 c-2 -12 2 -24 14 -30 c0 -3 -2 -4 -2 -8z" fill="url(#rmHolo)" fill-opacity=".8" stroke="#0a8a5f" stroke-width="2.5"/>
- <path d="M152 40 h16 v6 c0 4 -2 5 -2 8 c12 6 16 18 14 30 c-2 12 -10 20 -20 30 c-10 -10 -18 -18 -20 -30 c-2 -12 2 -24 14 -30 c0 -3 -2 -4 -2 -8z" fill="url(#rmScan)"/>
- <path d="M154 50 c-12 -2 -16 10 -10 16 M166 50 c12 -2 16 10 10 16" fill="none" stroke="#0a8a5f" stroke-width="3"/>
- <path d="M142 80 L160 76 L178 82" fill="none" stroke="#fff" stroke-width="1.5" stroke-dasharray="3 3"/>
+<rect y="152" width="320" height="38" fill="#c99f6e"/>
+<path d="M0 152 H320 M50 152 L34 190 M120 152 L114 190 M190 152 L194 190 M260 152 L274 190" stroke="#a9804f" stroke-width="2"/>
+<path d="M232 152 V70 a34 34 0 0 1 68 0 V152Z" fill="#e2cfa8" stroke="#c9b48a" stroke-width="3"/>
+<!-- vitrina real -->
+<rect x="22" y="116" width="84" height="10" fill="#fffdf8" stroke="#1d2340" stroke-width="3"/>
+<rect x="30" y="126" width="68" height="50" fill="#fffdf8" stroke="#1d2340" stroke-width="3"/>
+<rect x="26" y="50" width="76" height="66" fill="#bfeaff" fill-opacity=".25" stroke="#8ccfe6" stroke-width="2.5"/>
+<path d="M32 58 h12 M32 64 h6" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+<g transform="translate(64 84) scale(.6) translate(-160 -78)">
+ <path d="M152 40 h16 v6 c0 4 -2 5 -2 8 c12 6 16 18 14 30 c-2 12 -10 20 -20 30 c-10 -10 -18 -18 -20 -30 c-2 -12 2 -24 14 -30 c0 -3 -2 -4 -2 -8z" fill="#c9743f" stroke="#6b3a1f" stroke-width="3.5"/>
+ <path d="M154 50 c-12 -2 -16 10 -10 16 M166 50 c12 -2 16 10 10 16" fill="none" stroke="#6b3a1f" stroke-width="4"/>
+ <path d="M146 70 h28" stroke="#e7a676" stroke-width="3"/>
 </g>
-<ellipse cx="160" cy="74" rx="40" ry="10" fill="none" stroke="#10b981" stroke-width="2" stroke-dasharray="5 5"/>
-<path d="M198 80 l6 -2 -2 6Z" fill="#10b981"/>
-<g fill="#f2c29b" stroke="#a8714b" stroke-width="2.5" stroke-linejoin="round">
- <path d="M322 100 C302 100 284 96 268 90 L218 80 C210 78 208 70 216 68 L266 72 C276 62 296 60 322 62Z"/>
- <path d="M270 74 C260 64 248 60 242 54 C238 48 246 44 252 48 C262 54 274 60 282 66Z"/>
+<!-- projetor e feixe -->
+<path d="M146 150 L120 40 H200 L174 150Z" fill="url(#rmBeam)"/>
+<ellipse cx="160" cy="152" rx="26" ry="6" fill="#3b4160" stroke="#1d2340" stroke-width="2.5"/>
+<ellipse cx="160" cy="150" rx="18" ry="3.5" fill="#10b981"/>
+<!-- personagem romana em holograma -->
+<g stroke="#0a8a5f" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+ <path d="M144 76 H176 L186 146 H134Z" fill="url(#rmHolo)" fill-opacity=".75"/>
+ <path d="M144 76 H176 L186 146 H134Z" fill="url(#rmScan)" stroke="none"/>
+ <path d="M144 78 L182 120" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="2"/>
+ <path d="M146 82 L120 98" fill="none"/>
+ <circle cx="117" cy="100" r="4.5" fill="#7ef7d6"/>
+ <path d="M174 82 L188 96" fill="none"/>
+ <circle cx="160" cy="60" r="14" fill="url(#rmHolo)" fill-opacity=".8"/>
+ <path d="M147 54 q13 -14 26 0" fill="none" stroke="#0a8a5f" stroke-width="3"/>
+ <path d="M146 53 l-3 -4 M174 53 l3 -4 M150 48 l-2 -4 M170 48 l2 -4" stroke="#0a8a5f" stroke-width="2"/>
 </g>
-<g fill="#10b981"><path d="M206 58 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2Z"/><path d="M214 88 l1.5 3.5 3.5 1.5 -3.5 1.5 -1.5 3.5 -1.5 -3.5 -3.5 -1.5 3.5 -1.5Z"/></g>
-<rect x="30" y="96" width="74" height="20" rx="10" fill="#10b981"/>
-<text x="67" y="110" font-size="10" font-weight="800" fill="#fff" text-anchor="middle" font-family="Trebuchet MS, sans-serif">Holograma 3D</text>
-<path d="M104 106 L132 86" stroke="#10b981" stroke-width="2" stroke-dasharray="3 3"/>
-<g transform="translate(244 14)"><rect x="0" y="6" width="26" height="17" rx="7" fill="#10b981" fill-opacity=".35" stroke="#1d2340" stroke-width="3"/><rect x="34" y="6" width="26" height="17" rx="7" fill="#10b981" fill-opacity=".35" stroke="#1d2340" stroke-width="3"/><path d="M26 12 h8" stroke="#1d2340" stroke-width="3"/></g>
-<text x="274" y="50" font-size="10" font-weight="800" fill="#1d2340" text-anchor="middle" font-family="Trebuchet MS, sans-serif">Óculos de RM</text>
+<path d="M155 60 h2 M164 60 h2 M156 66 q4 3 8 0" stroke="#0a6a49" stroke-width="2" stroke-linecap="round" fill="none"/>
+<!-- balão de fala -->
+<path d="M180 20 H292 a8 8 0 0 1 8 8 V44 a8 8 0 0 1 -8 8 H198 L184 62 L188 52 H180 a8 8 0 0 1 -8 -8 V28 a8 8 0 0 1 8 -8Z" fill="#fff" stroke="#1d2340" stroke-width="2.5"/>
+<text x="236" y="40" font-size="12" font-weight="800" fill="#0a8a5f" text-anchor="middle" font-family="Trebuchet MS, sans-serif">Salve, viajante!</text>
+<!-- visitante com óculos de RM -->
+<g stroke="#2a2540" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+ <path d="M246 190 V140 q0 -22 22 -22 q22 0 22 22 V190Z" fill="#ef6a3a"/>
+ <path d="M252 132 L222 112" fill="none"/>
+ <circle cx="219" cy="110" r="5.5" fill="#f5c7a0"/>
+ <circle cx="268" cy="100" r="16" fill="#f5c7a0"/>
+ <path d="M254 96 q6 -20 28 -10 q4 8 0 18 q-8 -12 -28 -8Z" fill="#6b3f22"/>
+ <rect x="249" y="94" width="18" height="9" rx="4" fill="#10b981" fill-opacity=".7"/>
+ <path d="M267 98 h12" fill="none"/>
+</g>
+<g fill="#10b981"><path d="M208 100 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2Z"/><path d="M108 74 l1.5 3.5 3.5 1.5 -3.5 1.5 -1.5 3.5 -1.5 -3.5 -3.5 -1.5 3.5 -1.5Z"/></g>
+<rect x="112" y="162" width="96" height="20" rx="10" fill="#10b981"/>
+<text x="160" y="176" font-size="10.5" font-weight="800" fill="#fff" text-anchor="middle" font-family="Trebuchet MS, sans-serif">Personagem virtual</text>
+<text x="314" y="182" font-size="9.5" font-weight="800" fill="#fff" text-anchor="end" font-family="Trebuchet MS, sans-serif">Óculos de RM</text>
 </svg>`,
 };
 
@@ -587,10 +605,15 @@ function drawProjector(x, y) {
   g.fillStyle = '#10b981'; g.fillRect(x - 7, y - 23, 14, 4);
   const grd = g.createLinearGradient(0, y - 80, 0, y - 22); grd.addColorStop(0, 'rgba(16,185,129,0)'); grd.addColorStop(1, 'rgba(16,185,129,.4)');
   g.fillStyle = grd; g.beginPath(); g.moveTo(x - 7, y - 22); g.lineTo(x - 22, y - 82); g.lineTo(x + 22, y - 82); g.lineTo(x + 7, y - 22); g.closePath(); g.fill();
-  g.save(); g.translate(x, y - 58 + Math.sin(time * 2) * 2); g.scale(Math.cos(time * 1.6) * .9, .9);
-  g.globalAlpha = .85; g.strokeStyle = '#5ff5cf'; g.lineWidth = 2; g.fillStyle = 'rgba(16,185,129,.35)';
-  g.beginPath(); g.moveTo(-4, -18); g.lineTo(4, -18); g.lineTo(3, -13); g.bezierCurveTo(13, -8, 13, 6, 0, 18); g.bezierCurveTo(-13, 6, -13, -8, -3, -13); g.closePath(); g.fill(); g.stroke();
-  g.beginPath(); g.moveTo(-3, -12); g.bezierCurveTo(-10, -14, -11, -6, -7, -4); g.moveTo(3, -12); g.bezierCurveTo(10, -14, 11, -6, 7, -4); g.stroke();
+  // personagem romana em holograma, a acenar
+  g.save(); g.translate(x, y - 58 + Math.sin(time * 2) * 2);
+  g.globalAlpha = .8 + (Math.random() < .04 ? -.4 : 0); g.strokeStyle = '#5ff5cf'; g.lineWidth = 2; g.fillStyle = 'rgba(16,185,129,.4)'; g.lineJoin = 'round';
+  g.beginPath(); g.moveTo(-6, -5); g.lineTo(6, -5); g.lineTo(9, 18); g.lineTo(-9, 18); g.closePath(); g.fill(); g.stroke();
+  g.beginPath(); g.moveTo(-6, -4); g.lineTo(8, 11); g.stroke();
+  const wave = Math.sin(time * 6) * 4;
+  g.beginPath(); g.moveTo(5, -2); g.lineTo(12, -10 + wave * .3); g.stroke();
+  g.beginPath(); g.arc(13 + wave * .4, -12 + wave * .3, 2.4, 0, TAU); g.fill(); g.stroke();
+  g.beginPath(); g.arc(0, -12, 5.5, 0, TAU); g.fill(); g.stroke();
   g.restore();
 }
 function drawFlag(x, y, color, s = 1, ph = 0) {
