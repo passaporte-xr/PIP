@@ -14,8 +14,9 @@ Ao entrar no círculo luminoso de cada local abre-se uma janela com explicação
 
 ## Controlos
 
-- **Computador:** setas ou W A S D; Espaço/Enter para reabrir a janela de um local.
-- **Telemóvel/tablet:** comando direcional no ecrã e botão «Explorar».
+- **Toque ou clique no mapa:** o personagem anda até ao sítio escolhido, contornando árvores, edifícios e o rio (atravessa pela ponte). Tocar num local (ruínas, castelo, museu ou no seu holograma) leva-o diretamente ao círculo de ativação. Manter o dedo/botão premido e arrastar faz o personagem seguir o ponteiro.
+- **Teclado (opcional):** setas ou W A S D; Espaço/Enter para reabrir a janela de um local.
+- Botão «Explorar» para reabrir a janela quando o personagem está dentro do círculo.
 
 ## Ficheiros
 

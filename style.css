@@ -19,6 +19,7 @@ html, body {
 }
 input { -webkit-user-select: text; user-select: text; }
 #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+body.playing #game { cursor: pointer; }
 .hidden { display: none !important; }
 .c-ra { color: var(--ra-ink); } .c-rv { color: var(--rv-ink); } .c-rm { color: var(--rm-ink); }
 
@@ -120,36 +121,6 @@ body.touch .only-touch { display: inline; } body.touch .only-keys { display: non
   box-shadow: 0 6px 0 rgba(0,0,0,.3); transition: opacity .25s, transform .25s; text-align: center; max-width: 86vw;
 }
 .toast.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-
-/* ---------- Comando direcional ---------- */
-.dpad {
-  position: fixed; z-index: 12; left: calc(18px + env(safe-area-inset-left, 0px)); bottom: calc(18px + var(--safe-b));
-  width: 150px; height: 150px; border-radius: 50%; touch-action: none;
-  background: radial-gradient(circle, rgba(255,255,255,.32), rgba(255,255,255,.14) 70%);
-  border: 3px solid rgba(255,255,255,.75); box-shadow: 0 6px 18px rgba(0,0,0,.25), inset 0 0 0 6px rgba(29,35,64,.18);
-}
-.dpad .arrow {
-  position: absolute; width: 46px; height: 46px; border-radius: 12px; background: rgba(29,35,64,.72);
-  border: 2px solid rgba(255,255,255,.85); transition: background .1s, transform .1s;
-}
-.dpad .arrow::after {
-  content: ""; position: absolute; left: 50%; top: 50%; border: 9px solid transparent; transform: translate(-50%, -50%);
-}
-.dpad .up { left: 50%; top: 6px; margin-left: -23px; } .dpad .up::after { border-bottom: 12px solid #fff; border-top-width: 0; margin-top: -2px; }
-.dpad .down { left: 50%; bottom: 6px; margin-left: -23px; } .dpad .down::after { border-top: 12px solid #fff; border-bottom-width: 0; margin-top: 2px; }
-.dpad .left { top: 50%; left: 6px; margin-top: -23px; } .dpad .left::after { border-right: 12px solid #fff; border-left-width: 0; margin-left: -2px; }
-.dpad .right { top: 50%; right: 6px; margin-top: -23px; } .dpad .right::after { border-left: 12px solid #fff; border-right-width: 0; margin-left: 2px; }
-.dpad .arrow.on { background: var(--gold); transform: scale(1.08); }
-.dpad .arrow.on::after { border-bottom-color: var(--ink); border-top-color: var(--ink); border-left-color: var(--ink); border-right-color: var(--ink); }
-.dpad .up.on::after { border-top-color: transparent; border-left-color: transparent; border-right-color: transparent; }
-.dpad .down.on::after { border-bottom-color: transparent; border-left-color: transparent; border-right-color: transparent; }
-.dpad .left.on::after { border-top-color: transparent; border-bottom-color: transparent; border-left-color: transparent; }
-.dpad .right.on::after { border-top-color: transparent; border-bottom-color: transparent; border-right-color: transparent; }
-.dpad .knob {
-  position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px; border-radius: 50%;
-  background: rgba(255,255,255,.85); border: 3px solid var(--ink);
-}
-@media (max-height: 430px) { .dpad { width: 128px; height: 128px; } .dpad .arrow { width: 40px; height: 40px; } .dpad .up, .dpad .down { margin-left: -20px; } .dpad .left, .dpad .right { margin-top: -20px; } }
 
 .action-btn {
   position: fixed; z-index: 12; right: calc(18px + env(safe-area-inset-right, 0px)); bottom: calc(30px + var(--safe-b));

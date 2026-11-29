@@ -914,13 +914,26 @@ function drawDust(dt) {
   }
   g.globalAlpha = 1;
 }
+function drawMarker(dt) {
+  if (!marker) return;
+  const g = ctx; marker.t += dt;
+  g.save(); g.translate(marker.x, marker.y); g.scale(1, .5);
+  if (marker.t < .45) { const k = marker.t / .45; g.globalAlpha = 1 - k; g.strokeStyle = '#fff'; g.lineWidth = 4; g.beginPath(); g.arc(0, 0, 8 + k * 30, 0, TAU); g.stroke(); }
+  const r = 13 + Math.sin(time * 6) * 2;
+  g.globalAlpha = .9; g.strokeStyle = '#f6c445'; g.lineWidth = 4; g.beginPath(); g.arc(0, 0, r, 0, TAU); g.stroke();
+  g.strokeStyle = '#1d2340'; g.lineWidth = 1.5; g.beginPath(); g.arc(0, 0, r + 2.5, 0, TAU); g.stroke();
+  g.restore();
+  g.fillStyle = '#f6c445'; g.strokeStyle = '#1d2340'; g.lineWidth = 2;
+  const by = marker.y - 16 - Math.abs(Math.sin(time * 5)) * 6;
+  g.beginPath(); g.moveTo(marker.x, by + 10); g.lineTo(marker.x - 7, by); g.lineTo(marker.x + 7, by); g.closePath(); g.fill(); g.stroke();
+}
 function drawIndicator() {
   // seta no limite do ecrã para o local por visitar mais próximo
   let best = null, bd = 1e9;
   for (const p of POIS) { if (save.stamps[p.id]) continue; const d = Math.hypot(p.tx - player.x, p.ty - player.y); if (d < bd) { bd = d; best = p; } }
   if (!best) return;
   const sx = (best.tx - camX) * zoom, sy = (best.ty - camY) * zoom;
-  const top = vw < 640 ? 150 : 110, bottom = vh - (isTouch ? 190 : 60), left = isTouch ? 40 : 40, right = vw - 40;
+  const top = vw < 640 ? 150 : 110, bottom = vh - 110, left = isTouch ? 40 : 40, right = vw - 40;
   if (sx > left && sx < right && sy > top && sy < bottom) return;
   const cx = vw / 2, cy = (top + bottom) / 2, dx = sx - cx, dy = sy - cy;
   const k = Math.min(Math.abs((dx > 0 ? right - cx : left - cx) / (dx || 1e-6)), Math.abs((dy > 0 ? bottom - cy : top - cy) / (dy || 1e-6)));
@@ -940,8 +953,8 @@ function drawIndicator() {
  * ========================================================================= */
 let state = 'intro'; // intro | play | modal | passport | final
 const keys = new Set();
-const touchVec = { x: 0, y: 0 };
 let nearPoi = null, moved = 0;
+let path = null, marker = null, stuck = 0;   // deslocação por toque/clique
 
 function blocked(x, y) {
   const r = 10;
@@ -955,11 +968,84 @@ function blocked(x, y) {
   return false;
 }
 
+/* ---------- Cálculo de caminhos (grelha + A*) ---------- */
+const CELL = 16, GW = Math.ceil(W / CELL), GH = Math.ceil(H / CELL);
+let nav = null;
+function buildNav() {
+  nav = new Uint8Array(GW * GH);
+  for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) nav[j * GW + i] = blocked((i + .5) * CELL, (j + .5) * CELL) ? 0 : 1;
+}
+const cellOf = (x, y) => clamp(Math.floor(y / CELL), 0, GH - 1) * GW + clamp(Math.floor(x / CELL), 0, GW - 1);
+const cellPos = c => [(c % GW + .5) * CELL, (Math.floor(c / GW) + .5) * CELL];
+function nearestFree(c, px, py) {
+  if (nav[c]) return c;
+  const ci = c % GW, cj = Math.floor(c / GW);
+  for (let r = 1; r < 20; r++) {
+    let best = -1, bd = 1e9;
+    for (let j = cj - r; j <= cj + r; j++) for (let i = ci - r; i <= ci + r; i++) {
+      if (i < 0 || j < 0 || i >= GW || j >= GH || (Math.abs(i - ci) !== r && Math.abs(j - cj) !== r)) continue;
+      const k = j * GW + i; if (!nav[k]) continue;
+      const [x, y] = cellPos(k), d = Math.hypot(x - px, y - py); if (d < bd) { bd = d; best = k; }
+    }
+    if (best >= 0) return best;
+  }
+  return -1;
+}
+function lineClear(ax, ay, bx, by) {
+  const n = Math.ceil(Math.hypot(bx - ax, by - ay) / 5);
+  for (let i = 1; i <= n; i++) if (blocked(ax + (bx - ax) * i / n, ay + (by - ay) * i / n)) return false;
+  return true;
+}
+function findPath(sx, sy, gx, gy) {
+  const s = nearestFree(cellOf(sx, sy), sx, sy), g = nearestFree(cellOf(gx, gy), gx, gy);
+  if (s < 0 || g < 0) return null;
+  const N = GW * GH, cost = new Float32Array(N).fill(Infinity), from = new Int32Array(N).fill(-1), closed = new Uint8Array(N);
+  const [gcx, gcy] = [g % GW, Math.floor(g / GW)];
+  const h = c => { const dx = Math.abs(c % GW - gcx), dy = Math.abs(Math.floor(c / GW) - gcy); return Math.max(dx, dy) + .414 * Math.min(dx, dy); };
+  const heap = []; // [f, cell]
+  const push = (f, c) => { heap.push([f, c]); let i = heap.length - 1; while (i > 0) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } };
+  const pop = () => { const top = heap[0], end = heap.pop(); if (heap.length) { heap[0] = end; let i = 0; for (;;) { const l = 2 * i + 1, r = l + 1; let m = i; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === i) break; [heap[m], heap[i]] = [heap[i], heap[m]]; i = m; } } return top; };
+  cost[s] = 0; push(h(s), s);
+  let found = false;
+  while (heap.length) {
+    const [, c] = pop(); if (closed[c]) continue; closed[c] = 1;
+    if (c === g) { found = true; break; }
+    const ci = c % GW, cj = Math.floor(c / GW);
+    for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+      if (!di && !dj) continue;
+      const i = ci + di, j = cj + dj; if (i < 0 || j < 0 || i >= GW || j >= GH) continue;
+      const k = j * GW + i; if (!nav[k] || closed[k]) continue;
+      if (di && dj && (!nav[cj * GW + i] || !nav[j * GW + ci])) continue; // não cortar esquinas
+      const nc = cost[c] + (di && dj ? 1.414 : 1);
+      if (nc < cost[k]) { cost[k] = nc; from[k] = c; push(nc + h(k), k); }
+    }
+  }
+  if (!found) return null;
+  const cells = []; for (let c = g; c !== -1; c = from[c]) cells.push(c);
+  cells.reverse();
+  const pts = cells.map(cellPos);
+  if (!blocked(gx, gy) && cellOf(gx, gy) === g) pts[pts.length - 1] = [gx, gy];
+  // suavizar: saltar pontos intermédios quando há linha livre
+  const out = []; let cx = sx, cy = sy, i = 0;
+  while (i < pts.length) {
+    let j = pts.length - 1;
+    while (j > i && !lineClear(cx, cy, pts[j][0], pts[j][1])) j--;
+    out.push(pts[j]); [cx, cy] = pts[j]; i = j + 1;
+  }
+  return out;
+}
+function clearPath() { path = null; marker = null; stuck = 0; }
+
 function update(dt) {
   if (state === 'play') {
     let ix = 0, iy = 0;
     if (keys.has('left')) ix -= 1; if (keys.has('right')) ix += 1; if (keys.has('up')) iy -= 1; if (keys.has('down')) iy += 1;
-    ix += touchVec.x; iy += touchVec.y;
+    if (ix || iy) { if (path) clearPath(); }
+    else if (path) {
+      while (path.length && Math.hypot(path[0][0] - player.x, path[0][1] - player.y) < 5) path.shift();
+      if (!path.length) clearPath();
+      else { const dx = path[0][0] - player.x, dy = path[0][1] - player.y, d = Math.hypot(dx, dy); ix = dx / d; iy = dy / d; }
+    }
     const len = Math.hypot(ix, iy);
     player.moving = len > .1;
     if (player.moving) {
@@ -968,6 +1054,10 @@ function update(dt) {
       if (!blocked(player.x + ix * sp, player.y)) player.x += ix * sp;
       if (!blocked(player.x, player.y + iy * sp)) player.y += iy * sp;
       const real = Math.hypot(player.x - ox, player.y - oy);
+      if (path) { // se ficar preso, recalcula o caminho uma vez; depois desiste
+        stuck = real < sp * .3 ? stuck + dt : 0;
+        if (stuck > .35) { const goal = path[path.length - 1]; const np = marker && !marker.retried ? findPath(player.x, player.y, goal[0], goal[1]) : null; if (np) { path = np; marker.retried = true; stuck = 0; } else clearPath(); }
+      }
       moved += real;
       player.walk += dt * 13 * (real > .1 ? 1 : .3);
       player.dir = Math.abs(ix) > Math.abs(iy) ? (ix > 0 ? 'right' : 'left') : (iy > 0 ? 'down' : 'up');
@@ -1000,7 +1090,7 @@ function render(dt) {
   g.setTransform(s, 0, 0, s, -camX * s, -camY * s);
   const sx = clamp(camX, 0, W), sy = clamp(camY, 0, H), sw = Math.min(viewW, W - sx), sh = Math.min(viewH, H - sy);
   if (sw > 0 && sh > 0) g.drawImage(ground, sx * PR, sy * PR, sw * PR, sh * PR, sx, sy, sw, sh);
-  drawWater(); drawBridge(); drawRings(); drawDust(dt);
+  drawWater(); drawBridge(); drawRings(); drawMarker(dt); drawDust(dt);
   const x0 = camX - 60, x1 = camX + viewW + 60, y0 = camY - 40, y1 = camY + viewH + 140;
   let drawnPlayer = false;
   for (const it of items) {
@@ -1026,14 +1116,14 @@ function frame(now) {
 const isTouch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0 || matchMedia('(pointer: coarse)').matches;
 if (isTouch) document.body.classList.add('touch');
 const show = el => el.classList.remove('hidden'), hide = el => el.classList.add('hidden');
-const elHud = $('#hud'), elHint = $('#hint'), elDpad = $('#dpad'), elAction = $('#btn-action');
+const elHud = $('#hud'), elHint = $('#hint'), elAction = $('#btn-action');
 let hintStage = 0;
 
 function refreshHint() {
   const n = stampCount();
   let msg;
   if (n === 3) msg = '🎉 Passaporte completo! Toque no passaporte para o ver.';
-  else if (hintStage === 0) msg = isTouch ? 'Use as setas no ecrã para se deslocar. Siga os caminhos!' : 'Use as setas ou W A S D para se deslocar. Siga os caminhos!';
+  else if (hintStage === 0) msg = isTouch ? 'Toque no mapa no sítio para onde quer ir. Siga os caminhos!' : 'Clique no mapa no sítio para onde quer ir (ou use as setas). Siga os caminhos!';
   else if (n === 0) msg = 'Visite os 3 locais assinalados com hologramas e entre no círculo luminoso.';
   else msg = `Já tem ${n} selo${n > 1 ? 's' : ''}! Falta${3 - n > 1 ? 'm' : ''} ${3 - n}. Siga a seta colorida.`;
   elHint.textContent = msg;
@@ -1062,28 +1152,49 @@ window.addEventListener('keydown', e => {
   if (e.code === 'Escape') { if (state === 'modal') closeModal(); else if (state === 'passport') closePassport(); }
 });
 window.addEventListener('keyup', e => { const k = KEYMAP[e.code]; if (k) keys.delete(k); });
-window.addEventListener('blur', () => { keys.clear(); touchVec.x = touchVec.y = 0; });
+window.addEventListener('blur', () => { keys.clear(); });
 
-/* ---------- Comando direcional tátil ---------- */
-let dpadId = null;
-function dpadSet(e) {
-  const r = elDpad.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
-  const d = Math.hypot(dx, dy);
-  if (d < 14) { touchVec.x = touchVec.y = 0; }
-  else { const a = Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) * (Math.PI / 4); touchVec.x = Math.round(Math.cos(a) * 100) / 100; touchVec.y = Math.round(Math.sin(a) * 100) / 100; }
-  elDpad.querySelector('.up').classList.toggle('on', touchVec.y < -.3);
-  elDpad.querySelector('.down').classList.toggle('on', touchVec.y > .3);
-  elDpad.querySelector('.left').classList.toggle('on', touchVec.x < -.3);
-  elDpad.querySelector('.right').classList.toggle('on', touchVec.x > .3);
+/* ---------- Deslocação por toque ou clique no mapa ---------- */
+// Clicar num local (edifício, ruínas ou holograma) leva o personagem até ao círculo de ativação.
+const POI_ZONES = { ra: [215, 250, 485, 640], rm: [630, 20, 970, 340], rv: [1170, 220, 1510, 570] };
+const toWorld = e => [camX + e.clientX / zoom, camY + e.clientY / zoom];
+function poiAt(x, y) {
+  for (const p of POIS) {
+    const z = POI_ZONES[p.id];
+    if ((x > z[0] && x < z[2] && y > z[1] && y < z[3]) || Math.hypot(x - p.pinX, y - p.pinY) < 36) return p;
+  }
+  return null;
 }
-function dpadEnd(e) {
-  if (e.pointerId !== dpadId) return; dpadId = null; touchVec.x = touchVec.y = 0;
-  elDpad.querySelectorAll('.arrow').forEach(a => a.classList.remove('on'));
+function goTo(wx, wy, tap) {
+  const p = poiAt(wx, wy);
+  if (p) {
+    if (tap && nearPoi === p) { openModal(p); return; }
+    wx = p.tx; wy = p.ty;
+  }
+  const np = findPath(player.x, player.y, wx, wy);
+  if (!np || !np.length) return;
+  const end = np[np.length - 1];
+  path = np; stuck = 0;
+  marker = tap || !marker ? { x: end[0], y: end[1], t: 0 } : Object.assign(marker, { x: end[0], y: end[1], retried: false });
 }
-elDpad.addEventListener('pointerdown', e => { e.preventDefault(); Snd.init(); dpadId = e.pointerId; try { elDpad.setPointerCapture(e.pointerId); } catch (_) { } dpadSet(e); });
-elDpad.addEventListener('pointermove', e => { if (e.pointerId === dpadId) dpadSet(e); });
-elDpad.addEventListener('pointerup', dpadEnd); elDpad.addEventListener('pointercancel', dpadEnd); elDpad.addEventListener('lostpointercapture', dpadEnd);
-window.addEventListener('touchstart', () => { if (!document.body.classList.contains('touch')) { document.body.classList.add('touch'); if (state === 'play') show(elDpad); } }, { passive: true, once: true });
+let ptrId = null, ptrLast = 0;
+canvas.addEventListener('pointerdown', e => {
+  if (state !== 'play' || (e.pointerType === 'mouse' && e.button !== 0)) return;
+  e.preventDefault(); Snd.init();
+  ptrId = e.pointerId; ptrLast = performance.now();
+  try { canvas.setPointerCapture(e.pointerId); } catch (_) { }
+  goTo(...toWorld(e), true);
+});
+canvas.addEventListener('pointermove', e => {
+  // manter o dedo/botão premido e arrastar: o destino acompanha o ponteiro
+  if (e.pointerId !== ptrId || state !== 'play') return;
+  const now = performance.now(); if (now - ptrLast < 140) return; ptrLast = now;
+  const [x, y] = toWorld(e); if (!poiAt(x, y)) goTo(x, y, false);
+});
+const ptrEnd = e => { if (e.pointerId === ptrId) ptrId = null; };
+canvas.addEventListener('pointerup', ptrEnd); canvas.addEventListener('pointercancel', ptrEnd);
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+window.addEventListener('touchstart', () => document.body.classList.add('touch'), { passive: true, once: true });
 
 elAction.addEventListener('click', () => { if (nearPoi && state === 'play') openModal(nearPoi); });
 $('#btn-sound').addEventListener('click', () => { save.sound = !save.sound; persist(); syncSound(); Snd.init(); Snd.click(); });
@@ -1101,8 +1212,8 @@ function startGame() {
   Snd.init(); Snd.open();
   save.name = nameInput.value.trim().slice(0, 24); persist();
   nameInput.blur();
-  hide($('#screen-intro')); show(elHud);
-  if (document.body.classList.contains('touch')) show(elDpad);
+  hide($('#screen-intro')); show(elHud); document.body.classList.add('playing');
+  
   state = 'play'; camInit = true; // a câmara desliza da vista inicial até ao personagem
   refreshSlots(); refreshHint(); refreshAction();
 }
@@ -1115,20 +1226,20 @@ let current = null, justCompleted = false;
 function step(id) { ['m-learn', 'm-quiz', 'm-win'].forEach(s => $('#' + s).classList.toggle('hidden', s !== id)); elCard.scrollTop = 0; }
 function openModal(p) {
   current = p; justCompleted = false; state = 'modal';
-  keys.clear(); touchVec.x = touchVec.y = 0; player.moving = false;
+  keys.clear(); clearPath(); player.moving = false;
   elModal.style.setProperty('--c', p.color); elModal.style.setProperty('--c-ink', p.ink);
   $('#m-badge').textContent = p.short; $('#m-place').textContent = p.place; $('#m-title').textContent = p.tech;
   $('#m-illus').innerHTML = ILLUS[p.id];
   $('#m-intro').textContent = p.intro; $('#m-explain').innerHTML = p.explain; $('#m-example').innerHTML = p.example;
   const done = !!save.stamps[p.id];
   $('#m-to-quiz').classList.toggle('hidden', done); $('#m-done').classList.toggle('hidden', !done);
-  step('m-learn'); show(elModal); hide(elAction); hide(elDpad);
+  step('m-learn'); show(elModal); hide(elAction);
   Snd.open();
   setTimeout(() => (done ? $('#m-close') : $('#m-to-quiz')).focus({ preventScroll: true }), 50);
 }
 function closeModal() {
   hide(elModal); state = 'play'; current = null;
-  if (document.body.classList.contains('touch')) show(elDpad);
+  
   refreshAction(); refreshHint();
   if (justCompleted && stampCount() === 3) setTimeout(showFinal, 450);
 }
@@ -1232,10 +1343,10 @@ const elPass = $('#screen-passport');
 $('#hud-passport').addEventListener('click', () => {
   if (state !== 'play') return;
   Snd.click(); state = 'passport'; $('#passport-view').innerHTML = passportHTML(false);
-  show(elPass); hide(elAction); hide(elDpad);
+  show(elPass); hide(elAction);
 });
 function closePassport() {
-  hide(elPass); state = 'play'; if (document.body.classList.contains('touch')) show(elDpad); refreshAction();
+  hide(elPass); state = 'play'; refreshAction();
   if (stampCount() === 3) setTimeout(showFinal, 200);
 }
 $('#pass-close').addEventListener('click', closePassport);
@@ -1245,7 +1356,7 @@ elPass.addEventListener('click', e => { if (e.target === elPass) closePassport()
 const elFinal = $('#screen-final');
 function showFinal() {
   if (state === 'final') return;
-  state = 'final'; hide(elAction); hide(elDpad);
+  state = 'final'; hide(elAction);
   $('#final-title').textContent = save.name ? `Parabéns, ${save.name}!` : 'Parabéns, viajante!';
   $('#final-passport').innerHTML = passportHTML(true);
   show(elFinal); elFinal.querySelector('.final-card').scrollTop = 0;
@@ -1253,13 +1364,13 @@ function showFinal() {
 }
 $('#final-replay').addEventListener('click', () => {
   save.stamps = {}; persist(); stopConfetti(); hide(elFinal);
-  player.x = 800; player.y = 1010; player.dir = 'up'; nearPoi = null; hintStage = 1;
-  state = 'play'; if (document.body.classList.contains('touch')) show(elDpad);
+  player.x = 800; player.y = 1010; player.dir = 'up'; nearPoi = null; clearPath(); hintStage = 1;
+  state = 'play'; 
   refreshSlots(); refreshHint(); refreshAction(); toast('Nova viagem! Boa sorte 🍀');
 });
 $('#final-explore').addEventListener('click', () => {
   stopConfetti(); hide(elFinal); state = 'play';
-  if (document.body.classList.contains('touch')) show(elDpad); refreshAction();
+  refreshAction();
 });
 
 const cf = $('#confetti'), cfx = cf.getContext('2d');
@@ -1289,9 +1400,10 @@ function confettiFrame(now) {
 window.addEventListener('resize', () => { resize(); if (cfOn) { cf.width = vw * dpr; cf.height = vh * dpr; } });
 document.addEventListener('visibilitychange', () => { if (document.hidden) keys.clear(); last = performance.now(); });
 buildWorld();
+buildNav();
 syncSound(); syncIntro(); refreshSlots();
 requestAnimationFrame(t => { last = t; frame(t); });
 
 // Para testes automáticos
-window.__pdxr = { POIS, player, BRIDGE, blocked, keys, get state() { return state; }, openModal, showFinal };
+window.__pdxr = { POIS, player, goTo, get path() { return path; }, get state() { return state; } };
 })();
