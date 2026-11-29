@@ -30,6 +30,8 @@ Não há dependências externas: todo o grafismo é desenhado em código (canvas
 
 Todos os conteúdos estão no início de `game.js`, no bloco `POIS` (campos `intro`, `explain`, `example`, `question` e `options`). A opção correta tem `ok: true`; cada opção tem o seu próprio feedback em `fb`.
 
+Depois de alterar `game.js` ou `style.css`, aumente o número de versão em `index.html` (`game.js?v=2` → `game.js?v=3`, idem para `style.css`). Assim, quem já abriu o jogo recebe logo os ficheiros novos em vez de uma cópia antiga guardada pelo navegador.
+
 ## Testar localmente
 
 ```powershell
