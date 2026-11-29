@@ -14,7 +14,7 @@ const POIS = [
     tx: 330, ty: 588, r: 72,          // zona de ativação
     pinX: 330, pinY: 292,             // holograma flutuante
     intro: 'Chegou às ruínas de uma antiga cidade romana. Dos templos e das casas restam apenas colunas e alicerces… mas a tecnologia pode devolver-lhes a vida!',
-    explain: 'A <b>Realidade Aumentada (RA)</b> acrescenta elementos digitais — imagens, modelos 3D, textos ou sons — ao mundo real, que <b>continua visível</b>. Basta olhar através do ecrã de um telemóvel, de um tablet ou de uns óculos inteligentes.',
+    explain: 'A <b>Realidade Aumentada (RA)</b> acrescenta elementos digitais ao mundo real. No setor do turismo, promove um maior envolvimento dos visitantes, facilita a aprendizagem e permite a exploração de áreas frágeis sem comprometer a sua integridade física.',
     example: 'Ao apontar o telemóvel para estas ruínas, o visitante vê o templo romano <b>reconstruído sobre as pedras originais</b>, com as colunas e as cores da época, e pode tocar nos elementos para saber mais sobre cada um.',
     question: 'O que caracteriza a Realidade Aumentada?',
     options: [
@@ -32,7 +32,7 @@ const POIS = [
     tx: 1340, ty: 628, r: 72,
     pinX: 1340, pinY: 262,
     intro: 'Bem-vindo ao castelo medieval! As muralhas resistiram ao tempo, mas muitas salas, torres e histórias desapareceram há séculos.',
-    explain: 'A <b>Realidade Virtual (RV)</b> cria um ambiente <b>totalmente digital e imersivo</b>. Com uns óculos de RV, o utilizador deixa de ver o mundo real e “entra” num espaço virtual a 360°, onde pode olhar à volta, deslocar-se e interagir.',
+    explain: 'A <b>Realidade Virtual (RV)</b> cria um ambiente totalmente digital e imersivo. No setor do turismo, permite explorar locais inacessíveis ou frágeis e ultrapassar limitações físicas.',
     example: 'Com óculos de RV, o visitante viaja até ao século XIII: percorre o castelo <b>tal como era na Idade Média</b>, assiste à vida quotidiana dentro das muralhas e visita torres que já não existem ou que estão fechadas ao público.',
     question: 'Qual destas situações é um exemplo de Realidade Virtual?',
     options: [
@@ -49,8 +49,8 @@ const POIS = [
     color: '#10b981', ink: '#0a8a5f',
     tx: 800, ty: 402, r: 70,
     pinX: 800, pinY: 52,
-    intro: 'Entrou no museu arqueológico. Nas vitrinas há fragmentos de cerâmica com mais de 2000 anos… E se lhes pudesse pegar sem qualquer risco de os partir?',
-    explain: 'A <b>Realidade Mista (RM)</b> combina o real e o virtual de forma <b>interativa</b>. Os hologramas “reconhecem” o espaço físico, ficam ancorados a ele e reagem aos gestos do utilizador, que lhes pode tocar, rodar ou mover com as mãos — sem deixar de ver o que o rodeia.',
+    intro: ' Entrou no museu arqueológico. Entre os vestígios do passado, surgem personagens históricas virtuais que percorrem o espaço. E se pudesse interagir com elas e descobrir como se vivia naquela época?',
+    explain: 'A <b>Realidade Mista (RM)</b> combina o mundo real e o virtual de forma interativa. No setor do turismo, permite criar encenações históricas em que personagens virtuais interagem com o espaço físico e respondem aos gestos, à voz e à aproximação dos visitantes.',
     example: 'Com óculos de RM, o visitante vê uma ânfora romana em holograma <b>pousada sobre a vitrina real</b>. Pode rodá-la, juntar os fragmentos encontrados na escavação e descobrir para que servia, enquanto continua a ver a sala e os outros visitantes.',
     question: 'O que distingue a Realidade Mista?',
     options: [
