@@ -11,7 +11,7 @@ const POIS = [
   {
     id: 'ra', short: 'RA', tech: 'Realidade Aumentada', place: 'Ruínas Romanas',
     color: '#12b5d6', ink: '#0a7fa0',
-    tx: 330, ty: 588, r: 72,          // zona de ativação
+    tx: 398, ty: 670, r: 58,          // zona de ativação (na estrada, em frente às ruínas)
     pinX: 330, pinY: 292,             // holograma flutuante
     intro: 'Chegou às ruínas de uma antiga cidade romana. Dos templos e das casas restam apenas colunas e alicerces… mas a tecnologia pode devolver-lhes a vida!',
     explain: 'A <b>Realidade Aumentada (RA)</b> acrescenta elementos digitais ao mundo real. No setor do turismo, promove um maior envolvimento dos visitantes, facilita a aprendizagem e permite a exploração de áreas frágeis sem comprometer a sua integridade física.',
@@ -282,7 +282,7 @@ const addItem = (y, x0, x1, y0, y1, draw) => items.push({ y, x0, x1, y0, y1, dra
 
 // Zonas sem árvores
 const ZONES = [
-  [195, 300, 480, 700], [600, 20, 1000, 425], [1160, 230, 1520, 700], [690, 940, 930, 1200],
+  [195, 300, 480, 750], [600, 20, 1000, 425], [1160, 230, 1520, 700], [690, 940, 930, 1200],
 ];
 const inZone = (x, y, m = 0) => ZONES.some(z => x > z[0] - m && x < z[2] + m && y > z[1] - m && y < z[3] + m);
 const nearPath = (x, y, d) => PATHS.some(p => distPoly(x, y, p) < d);
